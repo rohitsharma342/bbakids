@@ -27,6 +27,15 @@ class ProfileScreen extends StatelessWidget {
           ),
           onPressed: () => Get.back(),
         ),
+        actions: [
+          IconButton(
+            icon: Icon(
+              Icons.logout,
+              color: AppTheme.primaryColor,
+            ),
+            onPressed: () => profileController.logout(),
+          ),
+        ],
       ),
       body: Obx(() {
         if (profileController.isLoading.value) {
@@ -42,6 +51,10 @@ class ProfileScreen extends StatelessWidget {
             children: [
               _buildProfileHeader(),
               SizedBox(height: 32),
+              _buildParentInfo(),
+              SizedBox(height: 24),
+              _buildSubscriptionStatus(),
+              SizedBox(height: 24),
               _buildProfileOptions(),
               SizedBox(height: 24),
               _buildChildProfiles(),
@@ -72,16 +85,19 @@ class ProfileScreen extends StatelessWidget {
               Positioned(
                 bottom: 0,
                 right: 0,
-                child: Container(
-                  padding: EdgeInsets.all(4),
-                  decoration: BoxDecoration(
-                    color: AppTheme.primaryColor,
-                    shape: BoxShape.circle,
-                  ),
-                  child: Icon(
-                    Icons.edit,
-                    size: 16,
-                    color: Colors.white,
+                child: GestureDetector(
+                  onTap: () => profileController.editParentProfile(),
+                  child: Container(
+                    padding: EdgeInsets.all(4),
+                    decoration: BoxDecoration(
+                      color: AppTheme.primaryColor,
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(
+                      Icons.edit,
+                      size: 16,
+                      color: Colors.white,
+                    ),
                   ),
                 ),
               ),
@@ -98,12 +114,175 @@ class ProfileScreen extends StatelessWidget {
           ),
           SizedBox(height: 4),
           Text(
-            profileController.userEmail.value,
+            'Parent Account',
             style: TextStyle(
               fontSize: 16,
               color: AppTheme.subtextColor,
             ),
           ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildParentInfo() {
+    return Container(
+      margin: EdgeInsets.symmetric(horizontal: 16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.05),
+            blurRadius: 10,
+            offset: Offset(0, 2),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: EdgeInsets.all(20),
+            child: Text(
+              'Parent Information',
+              style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.w600,
+                color: AppTheme.textColor,
+              ),
+            ),
+          ),
+          _buildInfoTile(
+            icon: Icons.person_outline,
+            title: 'Name',
+            value: profileController.userName.value,
+          ),
+          _buildDivider(),
+          _buildInfoTile(
+            icon: Icons.phone_outlined,
+            title: 'Phone',
+            value: profileController.userPhone.value,
+          ),
+          _buildDivider(),
+          _buildInfoTile(
+            icon: Icons.email_outlined,
+            title: 'Email',
+            value: profileController.userEmail.value,
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSubscriptionStatus() {
+    return Container(
+      margin: EdgeInsets.symmetric(horizontal: 16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.05),
+            blurRadius: 10,
+            offset: Offset(0, 2),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: EdgeInsets.all(20),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  'Subscription',
+                  style: TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w600,
+                    color: AppTheme.textColor,
+                  ),
+                ),
+                if (!profileController.hasActiveSubscription.value)
+                  TextButton(
+                    onPressed: () => profileController.navigateToPaywall(),
+                    child: Text(
+                      'Upgrade',
+                      style: TextStyle(
+                        color: AppTheme.primaryColor,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+            child: Row(
+              children: [
+                Container(
+                  padding: EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  decoration: BoxDecoration(
+                    color: profileController.hasActiveSubscription.value
+                        ? Colors.green.withOpacity(0.1)
+                        : Colors.orange.withOpacity(0.1),
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        profileController.hasActiveSubscription.value
+                            ? Icons.check_circle
+                            : Icons.warning,
+                        size: 16,
+                        color: profileController.hasActiveSubscription.value
+                            ? Colors.green
+                            : Colors.orange,
+                      ),
+                      SizedBox(width: 6),
+                      Text(
+                        profileController.hasActiveSubscription.value
+                            ? 'Active'
+                            : 'Inactive',
+                        style: TextStyle(
+                          color: profileController.hasActiveSubscription.value
+                              ? Colors.green
+                              : Colors.orange,
+                          fontWeight: FontWeight.w600,
+                          fontSize: 12,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    profileController.subscriptionPlan.value,
+                    style: TextStyle(
+                      color: AppTheme.textColor,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          if (profileController.hasActiveSubscription.value)
+            Padding(
+              padding: EdgeInsets.only(left: 20, right: 20, bottom: 20),
+              child: Text(
+                'Expires: ${profileController.subscriptionExpiry.value}',
+                style: TextStyle(
+                  color: AppTheme.subtextColor,
+                  fontSize: 14,
+                ),
+              ),
+            ),
         ],
       ),
     );
@@ -125,18 +304,6 @@ class ProfileScreen extends StatelessWidget {
       ),
       child: Column(
         children: [
-          _buildOptionTile(
-            icon: Icons.settings,
-            title: 'Settings',
-            onTap: () => profileController.navigateToSettings(),
-          ),
-          _buildDivider(),
-          _buildOptionTile(
-            icon: Icons.notifications_outlined,
-            title: 'Notifications',
-            onTap: () => profileController.navigateToNotifications(),
-          ),
-          _buildDivider(),
           _buildOptionTile(
             icon: Icons.help_outline,
             title: 'Help & Support',
@@ -238,6 +405,50 @@ class ProfileScreen extends StatelessWidget {
         color: AppTheme.subtextColor,
       ),
       onTap: () => profileController.editChildProfile(child),
+    );
+  }
+
+  Widget _buildInfoTile({
+    required IconData icon,
+    required String title,
+    required String value,
+  }) {
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+      child: Row(
+        children: [
+          Icon(
+            icon,
+            color: AppTheme.primaryColor,
+            size: 24,
+          ),
+          SizedBox(width: 16),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: TextStyle(
+                    fontSize: 14,
+                    color: AppTheme.subtextColor,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+                SizedBox(height: 2),
+                Text(
+                  value,
+                  style: TextStyle(
+                    fontSize: 16,
+                    color: AppTheme.textColor,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
 
