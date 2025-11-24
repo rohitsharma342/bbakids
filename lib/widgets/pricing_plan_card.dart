@@ -80,7 +80,7 @@ class _PricingPlanCardState extends State<PricingPlanCard>
         return Transform.scale(
           scale: _scaleAnimation.value,
           child: SlideTransition(
-            position: _slideAnimation.value,
+            position: _slideAnimation,
             child: Opacity(
               opacity: _fadeAnimation.value,
               child: GestureDetector(
@@ -167,7 +167,8 @@ class _PricingPlanCardState extends State<PricingPlanCard>
                                 ),
                               ],
                             ),
-                            if (widget.plan.isPopular) ..[
+                            if (widget.plan.isPopular) ...
+                            [
                               SizedBox(height: 16),
                               Container(
                                 padding: EdgeInsets.symmetric(
