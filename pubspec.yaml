@@ -1,0 +1,30 @@
+name: bbakids
+description: A modern video app for Indian children
+
+publish_to: 'none'
+
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.0.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  get: ^4.6.6
+  http: ^1.1.0
+  video_player: ^2.8.1
+  cached_network_image: ^3.3.0
+  shared_preferences: ^2.2.2
+  flutter_otp_text_field: ^1.1.1
+  flutter_spinkit: ^5.2.0
+  pin_code_fields: ^8.0.1
+  url_launcher: ^6.2.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^3.0.0
+
+flutter:
+  uses-material-design: true
