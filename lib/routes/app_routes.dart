@@ -5,6 +5,8 @@ import 'package:bbakids/screens/create_profile_screen.dart';
 import 'package:bbakids/screens/paywall_screen.dart';
 import 'package:bbakids/screens/home_screen.dart';
 import 'package:bbakids/screens/feed_screen.dart';
+import 'package:bbakids/screens/profile_screen.dart';
+import 'package:bbakids/controller/profile_controller.dart';
 
 class AppRoutes {
   static const String splash = '/splash';
@@ -13,6 +15,7 @@ class AppRoutes {
   static const String paywall = '/paywall';
   static const String home = '/home';
   static const String feed = '/feed';
+  static const String profile = '/profile';
 
   static List<GetPage> routes = [
     GetPage(
@@ -38,6 +41,13 @@ class AppRoutes {
     GetPage(
       name: feed,
       page: () => FeedScreen(),
+    ),
+    GetPage(
+      name: profile,
+      page: () => ProfileScreen(),
+      binding: BindingsBuilder(() {
+        Get.lazyPut<ProfileController>(() => ProfileController());
+      }),
     ),
   ];
 }

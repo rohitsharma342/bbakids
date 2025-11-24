@@ -35,6 +35,10 @@ class HomeScreen extends StatelessWidget {
             icon: Icon(Icons.search),
             onPressed: () => _showSearch(),
           ),
+          IconButton(
+            icon: Icon(Icons.person_outline),
+            onPressed: () => Get.toNamed('/profile'),
+          ),
         ],
       ),
       body: Obx(() {
