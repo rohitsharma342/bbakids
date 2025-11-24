@@ -61,28 +61,97 @@ class FeedScreen extends StatelessWidget {
   Widget _buildVideoPage(video, int index) {
     return Stack(
       children: [
-        // Video Player (placeholder for demo)
+        // Video Player
         Center(
-          child: Container(
-            width: double.infinity,
-            height: double.infinity,
-            decoration: BoxDecoration(
-              image: DecorationImage(
-                image: NetworkImage(video.thumbnail),
-                fit: BoxFit.cover,
-              ),
-            ),
-            child: Container(
-              color: Colors.black.withOpacity(0.3),
-              child: Center(
-                child: Icon(
-                  Icons.play_circle_filled,
-                  size: 80,
-                  color: Colors.white.withOpacity(0.8),
+          child: Obx(() {
+            if (feedController.isVideoInitialized.value && 
+                feedController.videoController != null &&
+                feedController.currentVideoIndex.value == index) {
+              return GestureDetector(
+                onTap: feedController.togglePlayPause,
+                child: AspectRatio(
+                  aspectRatio: feedController.videoController!.value.aspectRatio,
+                  child: VideoPlayer(feedController.videoController!),
+                ),
+              );
+            } else {
+              // Fallback to thumbnail with loading indicator
+              return Container(
+                width: double.infinity,
+                height: double.infinity,
+                decoration: BoxDecoration(
+                  image: DecorationImage(
+                    image: NetworkImage(video.thumbnail),
+                    fit: BoxFit.cover,
+                  ),
+                ),
+                child: Container(
+                  color: Colors.black.withOpacity(0.3),
+                  child: Center(
+                    child: feedController.currentVideoIndex.value == index
+                        ? CircularProgressIndicator(
+                            color: AppTheme.primaryColor,
+                          )
+                        : Icon(
+                            Icons.play_circle_filled,
+                            size: 80,
+                            color: Colors.white.withOpacity(0.8),
+                          ),
+                  ),
+                ),
+              );
+            }
+          }),
+        ),
+        
+        // Play/Pause overlay
+        Obx(() {
+          if (feedController.isVideoInitialized.value && 
+              feedController.currentVideoIndex.value == index &&
+              !feedController.isPlaying.value) {
+            return Center(
+              child: GestureDetector(
+                onTap: feedController.togglePlayPause,
+                child: Container(
+                  width: 80,
+                  height: 80,
+                  decoration: BoxDecoration(
+                    color: Colors.black.withOpacity(0.5),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(
+                    Icons.play_arrow,
+                    color: Colors.white,
+                    size: 40,
+                  ),
                 ),
               ),
-            ),
-          ),
+            );
+          }
+          return SizedBox.shrink();
+        }),
+        
+        // Video progress indicator
+        Positioned(
+          bottom: 200,
+          left: 16,
+          right: 16,
+          child: Obx(() {
+            if (feedController.isVideoInitialized.value && 
+                feedController.videoController != null &&
+                feedController.currentVideoIndex.value == index) {
+              return VideoProgressIndicator(
+                feedController.videoController!,
+                allowScrubbing: true,
+                colors: VideoProgressColors(
+                  playedColor: AppTheme.primaryColor,
+                  bufferedColor: Colors.white.withOpacity(0.3),
+                  backgroundColor: Colors.white.withOpacity(0.1),
+                ),
+              );
+            }
+            return SizedBox.shrink();
+          }),
         ),
         
         // Right side controls

@@ -7,6 +7,8 @@ class FeedController extends GetxController {
   var videos = <VideoModel>[].obs;
   var currentVideoIndex = 0.obs;
   var isLoading = true.obs;
+  var isVideoInitialized = false.obs;
+  var isPlaying = false.obs;
   VideoPlayerController? videoController;
   
   @override
@@ -46,21 +48,44 @@ class FeedController extends GetxController {
     if (index >= videos.length) return;
     
     videoController?.dispose();
+    isVideoInitialized.value = false;
+    isPlaying.value = false;
     
-    // For demo purposes, using a sample video URL
-    videoController = VideoPlayerController.network(
-      'https://sample-videos.com/zip/10/mp4/SampleVideo_1280x720_1mb.mp4'
-    );
+    // Using the actual video URL from the video model
+    final video = videos[index];
+    videoController = VideoPlayerController.network(video.videoUrl);
     
     videoController!.initialize().then((_) {
+      isVideoInitialized.value = true;
       videoController!.play();
+      isPlaying.value = true;
       videoController!.setLooping(true);
+      
+      // Listen to player state changes
+      videoController!.addListener(() {
+        isPlaying.value = videoController!.value.isPlaying;
+      });
+    }).catchError((error) {
+      print('Video initialization error: $error');
+      isVideoInitialized.value = false;
     });
   }
   
   void onPageChanged(int index) {
     currentVideoIndex.value = index;
     initializeVideoPlayer(index);
+  }
+  
+  void togglePlayPause() {
+    if (videoController != null && isVideoInitialized.value) {
+      if (videoController!.value.isPlaying) {
+        videoController!.pause();
+        isPlaying.value = false;
+      } else {
+        videoController!.play();
+        isPlaying.value = true;
+      }
+    }
   }
   
   void toggleLike(int index) {
