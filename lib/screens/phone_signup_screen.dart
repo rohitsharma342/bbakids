@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:pin_code_fields/pin_code_fields.dart';
 import 'package:bbakids/controller/auth_controller.dart';
@@ -91,7 +92,11 @@ class PhoneSignupScreen extends StatelessWidget {
   Widget _buildPhoneInput() {
     return TextFormField(
       controller: phoneController,
-      keyboardType: TextInputType.phone,
+      keyboardType: TextInputType.number,
+      inputFormatters: [
+        FilteringTextInputFormatter.digitsOnly,
+        LengthLimitingTextInputFormatter(10),
+      ],
       decoration: InputDecoration(
         labelText: 'Phone Number',
         hintText: 'Enter your 10-digit phone number',
